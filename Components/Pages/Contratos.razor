@@ -1,0 +1,787 @@
+﻿@page "/contratos"
+@using SIGE.Data
+@using SIGE.Models
+@using Microsoft.EntityFrameworkCore
+@inject SigeDbContext Db
+
+<PageTitle>Contratos | SIGE</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="fw-bold">Contratos</h1>
+        <p class="text-muted">Administración de contratos de alquiler del edificio</p>
+    </div>
+
+    <button class="btn btn-primary" @onclick="AbrirFormulario">
+        + Nuevo contrato
+    </button>
+</div>
+
+@if (mostrarFormulario)
+{
+    <div class="card shadow-sm p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4>Registrar nuevo contrato</h4>
+
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    @onclick="AbrirFormulario">
+                Cancelar
+            </button>
+        </div>
+
+        <p class="text-muted">
+            Completar los datos del nuevo contrato de alquiler.
+        </p>
+        <div class="row">
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Unidad</label>
+                <select class="form-select" @bind="nuevoContrato.unidad_id">
+                    <option value="0">Seleccionar unidad</option>
+                    @foreach (var unidad in unidades)
+                    {
+                        <option value="@unidad.id">
+                            @unidad.numero - Piso @unidad.piso
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Alquiler mensual</label>
+                <InputNumber class="form-control"
+                             @bind-Value="nuevoContrato.alquiler_mensual" />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Fecha de inicio</label>
+                <InputDate class="form-control"
+                           @bind-Value="nuevoContrato.fecha_inicio" />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Fecha de finalización</label>
+                <InputDate class="form-control"
+                           @bind-Value="nuevoContrato.fecha_fin" />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Tipo de garantía</label>
+                <InputText class="form-control"
+                           @bind-Value="nuevoContrato.tipo_garantia" />
+            </div>
+
+            <div class="col-12 mb-3">
+                <label class="form-label">Inquilinos del contrato</label>
+
+                @if (inquilinos.Count == 0)
+                {
+                    <p class="text-muted">
+                        No hay inquilinos activos registrados.
+                    </p>
+                }
+                else
+                {
+                    @foreach (var inquilino in inquilinos)
+                    {
+                        <div class="form-check" @key="inquilino.id">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   checked="@inquilinosSeleccionados.Contains(inquilino.id)"
+                                   @onchange="(e) => CambiarSeleccionInquilino(inquilino.id, e)" />
+
+                            <label class="form-check-label">
+                                @inquilino.nombre @inquilino.apellido
+                            </label>
+                        </div>
+                    }
+                }
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-end mt-3">
+            <button type="button"
+                    class="btn btn-success"
+                    @onclick="GuardarContrato">
+                Guardar contrato
+            </button>
+        </div>
+
+    </div>
+}
+
+@if (cargando)
+{
+    <p>Cargando contratos...</p>
+}
+else if (!string.IsNullOrEmpty(errorCarga))
+{
+    <div class="alert alert-danger">
+        @errorCarga
+    </div>
+}
+else
+{
+    <div class="card shadow-sm p-3">
+
+        <h5>Contratos registrados: @contratos.Count</h5>
+
+        <table class="table table-striped table-hover mt-3">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Unidad</th>
+                    <th>Inquilinos</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                    <th>Alquiler mensual</th>
+                    <th>Garantía</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var contrato in contratos)
+                {
+                    <tr>
+                        <td>@contrato.id</td>
+                        <td>
+                            @contrato.unidad.numero
+                            (Piso @contrato.unidad.piso)
+                        </td>
+                        <td>
+                            @if (contrato.contrato_usuarios.Any())
+                            {
+                                @foreach (var relacion in contrato.contrato_usuarios)
+                                {
+                                    <div>
+                                        @relacion.usuario.nombre @relacion.usuario.apellido
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">Sin inquilinos</span>
+                            }
+                        </td>
+                        <td>@contrato.fecha_inicio.ToString("dd/MM/yyyy")</td>
+                        <td>@contrato.fecha_fin.ToString("dd/MM/yyyy")</td>
+                        <td>$ @contrato.alquiler_mensual.ToString("N2")</td>
+                        <td>@contrato.tipo_garantia</td>
+                        <td>@contrato.estado</td>
+                        <td>
+                            @if (contrato.estado == "BORRADOR")
+                            {
+                                <button class="btn btn-sm btn-success"
+                                        @onclick="() => ActivarContrato(contrato.id)">
+                                    Activar
+                                </button>
+                            }
+                            else if (contrato.estado == "ACTIVO")
+                            {
+                                <span class="badge bg-success">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Sin acciones</span>
+                            }
+                            <button class="btn btn-sm btn-outline-primary mt-2"
+                                    @onclick="() => AbrirAdministracionInquilinos(contrato.id)">
+                                Administrar inquilinos
+                            </button>
+                            <button class="btn btn-sm btn-outline-info mt-2 ms-1"
+                                    @onclick="() => VerDetalleContrato(contrato.id)">
+                                Ver detalle
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+
+        @if (contratos.Count == 0)
+        {
+            <p class="text-muted">No hay contratos registrados.</p>
+        }
+
+        @if (mostrarDetalle && contratoDetalle != null)
+        {
+            <div class="card mt-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Detalle del contrato #@contratoDetalle.id</h5>
+
+                    <button class="btn btn-sm btn-secondary"
+                            @onclick="() => mostrarDetalle = false">
+                        Cerrar
+                    </button>
+                </div>
+
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <strong>Unidad:</strong>
+                            @contratoDetalle.unidad.numero
+                            (Piso @contratoDetalle.unidad.piso)
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <strong>Estado:</strong>
+                            @contratoDetalle.estado
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <strong>Fecha de inicio:</strong>
+                            @contratoDetalle.fecha_inicio.ToString("dd/MM/yyyy")
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <strong>Fecha de finalización:</strong>
+                            @contratoDetalle.fecha_fin.ToString("dd/MM/yyyy")
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <strong>Alquiler mensual:</strong>
+                            @contratoDetalle.alquiler_mensual.ToString("C2")
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <strong>Tipo de garantía:</strong>
+                            @contratoDetalle.tipo_garantia
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <h6>Inquilinos asociados</h6>
+
+                    @if (contratoDetalle.contrato_usuarios.Any())
+                    {
+                        <ul>
+                            @foreach (var relacion in contratoDetalle.contrato_usuarios
+    .Where(cu => cu.activo))
+                            {
+                                <li>
+                                    <strong>
+                                        @relacion.usuario.nombre
+                                        @relacion.usuario.apellido
+                                    </strong>
+                                    - @relacion.usuario.email
+
+                                    @if (relacion.usuario.activo == true)
+                                    {
+                                        <span class="badge bg-success">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactivo</span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No hay inquilinos asociados.</p>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (mostrarAdministracionInquilinos)
+        {
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5>Administrar inquilinos del contrato #@contratoIdAdministrado</h5>
+
+                    <p class="text-muted">
+                        Seleccioná los inquilinos que estarán asociados a este contrato.
+                    </p>
+
+                    @foreach (var inquilino in inquilinos)
+                    {
+                        <div class="form-check mb-2" @key="inquilino.id">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   checked="@inquilinosAdministradosSeleccionados.Contains(inquilino.id)"
+                                   @onchange="(e) => CambiarSeleccionInquilinoAdministrado(inquilino.id, e)" />
+
+                            <label class="form-check-label">
+                                @inquilino.nombre @inquilino.apellido
+                            </label>
+                        </div>
+                    }
+
+                    <button class="btn btn-success mt-3"
+                            @onclick="GuardarAdministracionInquilinos">
+                        Guardar cambios
+                    </button>
+
+                    <button class="btn btn-secondary mt-3 ms-2"
+                            @onclick="() => mostrarAdministracionInquilinos = false">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        }
+
+
+    </div>
+}
+
+@code {
+    private List<contrato> contratos = new();
+    private List<unidade> unidades = new();
+    private contrato? contratoDetalle;
+    private bool mostrarDetalle = false;
+    private bool mostrarAdministracionInquilinos = false;
+    private int contratoIdAdministrado;
+    private List<int> inquilinosAdministradosSeleccionados = new();
+    private List<usuario> inquilinos = new();
+    private List<int> inquilinosSeleccionados = new();
+    private contrato nuevoContrato = new()
+    {
+        estado = "BORRADOR",
+        tipo_garantia = "",
+        fecha_inicio = DateTime.Today,
+        fecha_fin = DateTime.Today.AddYears(1)
+    };
+
+    private bool cargando = true;
+    private string? errorCarga;
+    private bool mostrarFormulario = false;
+
+    private void AbrirFormulario()
+{
+    mostrarFormulario = !mostrarFormulario;
+}
+
+    private async Task AbrirAdministracionInquilinos(int contratoId)
+    {
+        contratoIdAdministrado = contratoId;
+
+        inquilinosAdministradosSeleccionados = await Db.contrato_usuarios
+            .AsNoTracking()
+            .Where(cu => cu.contrato_id == contratoId)
+            .Select(cu => cu.usuario_id)
+            .ToListAsync();
+
+        mostrarAdministracionInquilinos = true;
+    }
+    private async Task VerDetalleContrato(int contratoId)
+    {
+        errorCarga = null;
+
+        try
+        {
+            contratoDetalle = await Db.contratos
+                .AsNoTracking()
+                .Include(c => c.unidad)
+                .Include(c => c.contrato_usuarios)
+                    .ThenInclude(cu => cu.usuario)
+                .FirstOrDefaultAsync(c => c.id == contratoId);
+
+            if (contratoDetalle == null)
+            {
+                errorCarga = "No se encontró el contrato solicitado.";
+                return;
+            }
+
+            mostrarDetalle = true;
+        }
+        catch (Exception ex)
+        {
+            errorCarga = "No se pudo cargar el detalle: "
+                + ex.GetBaseException().Message;
+        }
+    }
+
+    
+    
+    private async Task GuardarAdministracionInquilinos()
+    {
+        errorCarga = null;
+
+        try
+        {
+            // Verificamos que el contrato exista
+            var contratoDb = await Db.contratos
+                .FirstOrDefaultAsync(c => c.id == contratoIdAdministrado);
+
+            if (contratoDb == null)
+            {
+                errorCarga = "No se encontró el contrato.";
+                return;
+            }
+
+            // Obtenemos los inquilinos seleccionados, sin duplicados
+            var idsSeleccionados = inquilinosAdministradosSeleccionados
+                .Distinct()
+                .ToList();
+
+            // Verificamos que sigan siendo inquilinos activos
+            var idsValidos = await Db.usuarios
+                .AsNoTracking()
+                .Where(u => idsSeleccionados.Contains(u.id)
+                    && u.rol == "INQUILINO"
+                    && u.activo == true)
+                .Select(u => u.id)
+                .ToListAsync();
+
+            if (idsValidos.Count != idsSeleccionados.Count)
+            {
+                errorCarga = "Uno o más inquilinos ya no están activos o no son válidos.";
+                return;
+            }
+
+            // Obtenemos las asociaciones existentes, incluyendo las inactivas
+            var asociacionesExistentes = await Db.contrato_usuarios
+                .Where(cu => cu.contrato_id == contratoIdAdministrado)
+                .ToListAsync();
+
+            // Iniciamos una transacción
+            await using var transaction =
+                await Db.Database.BeginTransactionAsync();
+
+            // Procesamos las asociaciones existentes
+            foreach (var asociacion in asociacionesExistentes)
+            {
+                bool debeEstarAsociado =
+                    idsSeleccionados.Contains(asociacion.usuario_id);
+
+                if (debeEstarAsociado && !asociacion.activo)
+                {
+                    // Reactivamos la asociación sin crear otra fila
+                    asociacion.activo = true;
+                    asociacion.fecha_baja = null;
+                }
+                else if (!debeEstarAsociado && asociacion.activo)
+                {
+                    // Damos de baja sin eliminar el historial
+                    asociacion.activo = false;
+                    asociacion.fecha_baja = DateTime.Now;
+                }
+            }
+
+            // Agregamos solamente los inquilinos que nunca estuvieron asociados
+            foreach (var usuarioId in idsSeleccionados)
+            {
+                bool yaExiste = asociacionesExistentes
+                    .Any(cu => cu.usuario_id == usuarioId);
+
+                if (!yaExiste)
+                {
+                    Db.contrato_usuarios.Add(new contrato_usuario
+                    {
+                        contrato_id = contratoIdAdministrado,
+                        usuario_id = usuarioId,
+                        activo = true,
+                        fecha_baja = null
+                    });
+                }
+            }
+
+            await Db.SaveChangesAsync();
+
+            // Confirmamos los cambios
+            await transaction.CommitAsync();
+
+            // Cerramos la administración
+            mostrarAdministracionInquilinos = false;
+            inquilinosAdministradosSeleccionados.Clear();
+
+            // Actualizamos el listado de contratos
+            contratos = await Db.contratos
+                .Include(c => c.unidad)
+                .Include(c => c.contrato_usuarios)
+                    .ThenInclude(cu => cu.usuario)
+                .AsNoTracking()
+                .OrderByDescending(c => c.fecha_inicio)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Db.ChangeTracker.Clear();
+
+            errorCarga = "No se pudieron actualizar los inquilinos: "
+                + ex.GetBaseException().Message;
+        }
+    }
+
+
+    
+    private async Task GuardarContrato()
+    {
+        errorCarga = null;
+
+        if (nuevoContrato.unidad_id <= 0)
+        {
+            errorCarga = "Debe seleccionar una unidad.";
+            return;
+        }
+
+        var unidadValida = await Db.unidades
+            .AsNoTracking()
+            .AnyAsync(u => u.id == nuevoContrato.unidad_id
+                && u.activa == true);
+
+        if (!unidadValida)
+        {
+            errorCarga = "La unidad seleccionada no existe o está deshabilitada.";
+            return;
+        }
+
+        // Verificamos que la unidad no tenga ya un contrato activo
+        var unidadOcupada = await Db.contratos
+            .AsNoTracking()
+            .AnyAsync(c => c.unidad_id == nuevoContrato.unidad_id
+                && c.estado == "ACTIVO");
+
+        if (unidadOcupada)
+        {
+            errorCarga = "La unidad seleccionada ya tiene un contrato activo.";
+            return;
+        }
+
+        if (nuevoContrato.alquiler_mensual <= 0)
+        {
+            errorCarga = "El alquiler mensual debe ser mayor a cero.";
+            return;
+        }
+
+        if (nuevoContrato.fecha_fin <= nuevoContrato.fecha_inicio)
+        {
+            errorCarga = "La fecha de finalización debe ser posterior a la fecha de inicio.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(nuevoContrato.tipo_garantia))
+        {
+            errorCarga = "Debe indicar el tipo de garantía.";
+            return;
+        }
+
+        if (inquilinosSeleccionados.Count == 0)
+        {
+            errorCarga = "Debe seleccionar al menos un inquilino.";
+            return;
+        }
+
+        try
+        {
+            // Obtenemos los ID seleccionados, sin duplicados
+            var idsSeleccionados = inquilinosSeleccionados
+                .Distinct()
+                .ToList();
+
+            // Verificamos que sigan siendo inquilinos activos
+            var idsValidos = await Db.usuarios
+                .AsNoTracking()
+                .Where(u => idsSeleccionados.Contains(u.id)
+                    && u.rol == "INQUILINO"
+                    && u.activo == true)
+                .Select(u => u.id)
+                .ToListAsync();
+
+            if (idsValidos.Count != idsSeleccionados.Count)
+            {
+                errorCarga = "Uno o más inquilinos ya no están activos o no son válidos.";
+                return;
+            }
+
+            // Iniciamos una transacción
+            await using var transaction =
+                await Db.Database.BeginTransactionAsync();
+
+            nuevoContrato.estado = "BORRADOR";
+            nuevoContrato.fecha_creacion = DateTime.Now;
+
+            // Guardamos el contrato
+            Db.contratos.Add(nuevoContrato);
+            await Db.SaveChangesAsync();
+
+            // Asociamos los inquilinos al contrato creado
+            foreach (var usuarioId in idsSeleccionados)
+            {
+                Db.contrato_usuarios.Add(new contrato_usuario
+                {
+                    contrato_id = nuevoContrato.id,
+                    usuario_id = usuarioId
+                });
+            }
+
+            await Db.SaveChangesAsync();
+
+            // Confirmamos todos los cambios
+            await transaction.CommitAsync();
+
+            // Actualizamos la lista de contratos
+            contratos = await Db.contratos
+                .Include(c => c.unidad)
+                .Include(c => c.contrato_usuarios)
+    .ThenInclude(cu => cu.usuario)
+                .AsNoTracking()
+                .OrderByDescending(c => c.fecha_inicio)
+                .ToListAsync();
+
+            // Limpiamos el formulario
+            nuevoContrato = new contrato
+            {
+                estado = "BORRADOR",
+                tipo_garantia = "",
+                fecha_inicio = DateTime.Today,
+                fecha_fin = DateTime.Today.AddYears(1)
+            };
+
+            inquilinosSeleccionados.Clear();
+            mostrarFormulario = false;
+        }
+        catch (Exception ex)
+        {
+            Db.ChangeTracker.Clear();
+            errorCarga = "Error detallado: " + ex.GetBaseException().Message;
+        }
+    }
+
+
+    private async Task ActivarContrato(int contratoId)
+    {
+        errorCarga = null;
+
+        try
+        {
+            // Buscamos el contrato en la base de datos
+            var contratoDb = await Db.contratos
+                .FirstOrDefaultAsync(c => c.id == contratoId);
+
+            if (contratoDb == null)
+            {
+                errorCarga = "No se encontró el contrato.";
+                return;
+            }
+
+            if (contratoDb.estado != "BORRADOR")
+            {
+                errorCarga = "Solo se pueden activar contratos en estado BORRADOR.";
+                return;
+            }
+
+            // Comprobamos si la unidad ya tiene un contrato activo
+            bool yaTieneActivo = await Db.contratos.AnyAsync(c =>
+                c.unidad_id == contratoDb.unidad_id &&
+                c.estado == "ACTIVO" &&
+                c.id != contratoDb.id);
+
+            if (yaTieneActivo)
+            {
+                errorCarga = "Esta unidad ya tiene un contrato activo.";
+                return;
+            }
+
+            // Cambiamos el estado
+            contratoDb.estado = "ACTIVO";
+
+            await Db.SaveChangesAsync();
+
+            // Actualizamos el listado
+            contratos = await Db.contratos
+                .Include(c => c.unidad)
+                .Include(c => c.contrato_usuarios)
+    .ThenInclude(cu => cu.usuario)
+                .AsNoTracking()
+                .OrderByDescending(c => c.fecha_inicio)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            errorCarga = "No se pudo activar el contrato: " + ex.Message;
+        }
+    }
+    private void CambiarSeleccionInquilino(int usuarioId, ChangeEventArgs e)
+    {
+        bool seleccionado = e.Value is bool valor && valor;
+
+        if (seleccionado)
+        {
+            if (!inquilinosSeleccionados.Contains(usuarioId))
+            {
+                inquilinosSeleccionados.Add(usuarioId);
+            }
+        }
+        else
+        {
+            inquilinosSeleccionados.Remove(usuarioId);
+        }
+    }
+    private void CambiarSeleccionInquilinoAdministrado(int usuarioId, ChangeEventArgs e)
+    {
+        bool seleccionado = e.Value is bool valor && valor;
+
+        if (seleccionado)
+        {
+            if (!inquilinosAdministradosSeleccionados.Contains(usuarioId))
+            {
+                inquilinosAdministradosSeleccionados.Add(usuarioId);
+            }
+        }
+        else
+        {
+            inquilinosAdministradosSeleccionados.Remove(usuarioId);
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+
+            // Actualizamos los contratos que ya vencieron
+            var contratosVencidos = await Db.contratos
+                .Where(c => c.estado == "ACTIVO"
+                    && c.fecha_fin < DateTime.Today)
+                .ToListAsync();
+
+            foreach (var contrato in contratosVencidos)
+            {
+                contrato.estado = "VENCIDO";
+            }
+
+            if (contratosVencidos.Count > 0)
+            {
+                await Db.SaveChangesAsync();
+            }
+
+            inquilinos = await Db.usuarios
+    .AsNoTracking()
+    .Where(u => u.rol == "INQUILINO" && u.activo == true)
+    .OrderBy(u => u.apellido)
+    .ThenBy(u => u.nombre)
+    .ToListAsync();
+
+            unidades = await Db.unidades
+    .AsNoTracking()
+    .OrderBy(u => u.numero)
+    .ToListAsync();
+
+            contratos = await Db.contratos
+                .Include(c => c.unidad)
+.Include(c => c.contrato_usuarios)
+    .ThenInclude(cu => cu.usuario)
+                .AsNoTracking()
+                .OrderByDescending(c => c.fecha_inicio)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            errorCarga = "No se pudieron cargar los contratos: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}
