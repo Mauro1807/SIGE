@@ -1,15 +1,17 @@
-using Microsoft.EntityFrameworkCore;
+using SIGE.Services;
 using SIGE.Components;
-using SIGE.Data;
+
+
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configuración de la conexión con MySQL
-builder.Services.AddDbContext<SigeDbContext>(options =>
-    options.UseMySQL(
-        builder.Configuration.GetConnectionString("DefaultConnection")!
-    )
-);
+builder.Services.AddHttpClient("SIGEApi", client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7069/");
+});
+
+builder.Services.AddScoped<UsuarioApiService>();
+builder.Services.AddScoped<ResumenApiService>();
 
 // Servicios de Blazor
 builder.Services.AddRazorComponents()

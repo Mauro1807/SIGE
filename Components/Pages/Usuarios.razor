@@ -1,9 +1,8 @@
 ﻿@page "/usuarios"
-@using SIGE.Data
 @using SIGE.Models
-@using Microsoft.EntityFrameworkCore
+@using SIGE.Services
 @using Microsoft.AspNetCore.Identity
-@inject SigeDbContext Db
+@inject UsuarioApiService UsuarioService
 
 <PageTitle>Usuarios | SIGE</PageTitle>
 
@@ -144,7 +143,7 @@
 </div>
 
 @code {
-    private List<usuario> usuarios = new();
+    private List<UsuarioResponse> usuarios = new();
 
     private bool cargando = true;
     private string? errorCarga;
@@ -162,23 +161,15 @@
     {
         try
         {
-            var usuarioDb = await Db.usuarios.FindAsync(id);
+            bool cambiado = await UsuarioService.CambiarEstadoAsync(id);
 
-            if (usuarioDb == null)
+            if (!cambiado)
             {
-                errorCarga = "No se encontró el usuario.";
+                errorCarga = "No se puede cambiar el estado. El usuario puede tener un contrato activo.";
                 return;
             }
 
-            usuarioDb.activo = usuarioDb.activo != true;
-
-            await Db.SaveChangesAsync();
-
-            usuarios = await Db.usuarios
-                .AsNoTracking()
-                .OrderBy(u => u.apellido)
-                .ThenBy(u => u.nombre)
-                .ToListAsync();
+            usuarios = await UsuarioService.GetAllAsync();
 
             errorCarga = null;
         }
@@ -209,15 +200,15 @@
                 nuevoUsuario.Password
             );
 
-            Db.usuarios.Add(nuevo);
+            bool creado = await UsuarioService.CrearAsync(nuevo);
 
-            await Db.SaveChangesAsync();
+            if (!creado)
+            {
+                errorCarga = "No se pudo crear el usuario. Verificá si el email ya está registrado.";
+                return;
+            }
 
-            usuarios = await Db.usuarios
-                .AsNoTracking()
-                .OrderBy(u => u.apellido)
-                .ThenBy(u => u.nombre)
-                .ToListAsync();
+            usuarios = await UsuarioService.GetAllAsync();
 
             nuevoUsuario = new NuevoUsuarioForm();
             mostrarFormulario = false;
@@ -233,15 +224,11 @@
     {
         try
         {
-            usuarios = await Db.usuarios
-                .AsNoTracking()
-                .OrderBy(u => u.apellido)
-                .ThenBy(u => u.nombre)
-                .ToListAsync();
+            usuarios = await UsuarioService.GetAllAsync();
         }
         catch (Exception ex)
         {
-            errorCarga = ex.Message;
+            errorCarga = "No se pudieron cargar los usuarios: " + ex.Message;
         }
         finally
         {

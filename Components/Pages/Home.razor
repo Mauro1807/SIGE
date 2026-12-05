@@ -1,7 +1,8 @@
-﻿@page "/"
-@using SIGE.Data
-@using Microsoft.EntityFrameworkCore
-@inject SigeDbContext Db
+﻿
+@page "/"
+@using SIGE.Models
+@using SIGE.Services
+@inject ResumenApiService ResumenService
 
 <PageTitle>Inicio | SIGE</PageTitle>
 
@@ -18,7 +19,7 @@
 
     @if (cargando)
     {
-        <p>Cargando información de la base de datos...</p>
+        <p>Cargando información...</p>
     }
     else if (!string.IsNullOrEmpty(errorCarga))
     {
@@ -126,10 +127,18 @@
     {
         try
         {
-            totalUnidades = await Db.unidades.CountAsync();
-            totalUsuarios = await Db.usuarios.CountAsync();
-            totalContratos = await Db.contratos.CountAsync();
-            totalSolicitudes = await Db.solicitudes_mantenimientos.CountAsync();
+            var resumen = await ResumenService.GetResumenAsync();
+
+            if (resumen == null)
+            {
+                errorCarga = "La API no devolvió información.";
+                return;
+            }
+
+            totalUnidades = resumen.TotalUnidades;
+            totalUsuarios = resumen.TotalUsuarios;
+            totalContratos = resumen.TotalContratos;
+            totalSolicitudes = resumen.TotalSolicitudes;
         }
         catch (Exception ex)
         {
