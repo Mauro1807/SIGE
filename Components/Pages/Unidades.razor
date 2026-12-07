@@ -1,8 +1,7 @@
 ﻿@page "/unidades"
-@using SIGE.Data
 @using SIGE.Models
-@using Microsoft.EntityFrameworkCore
-@inject SigeDbContext Db
+@using SIGE.Services
+@inject UnidadApiService UnidadService
 
 <PageTitle>Unidades | SIGE</PageTitle>
 
@@ -93,7 +92,7 @@
 </div>
 
 @code {
-    private List<unidade> unidades = new();
+    private List<UnidadeResponse> unidades = new();
 
     private bool cargando = true;
     private string? errorCarga;
@@ -102,11 +101,7 @@
     {
         try
         {
-            unidades = await Db.unidades
-                .AsNoTracking()
-                .OrderBy(u => u.piso)
-                .ThenBy(u => u.numero)
-                .ToListAsync();
+            unidades = await UnidadService.GetAllAsync();
         }
         catch (Exception ex)
         {

@@ -12,6 +12,7 @@ builder.Services.AddHttpClient("SIGEApi", client =>
 
 builder.Services.AddScoped<UsuarioApiService>();
 builder.Services.AddScoped<ResumenApiService>();
+builder.Services.AddScoped<UnidadApiService>();
 
 // Servicios de Blazor
 builder.Services.AddRazorComponents()
