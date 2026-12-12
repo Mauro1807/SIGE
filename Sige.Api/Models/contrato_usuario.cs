@@ -12,6 +12,10 @@ public partial class contrato_usuario
 
     public int usuario_id { get; set; }
 
+    public bool activo { get; set; } = true;
+
+    public DateTime? fecha_baja { get; set; }
+
     public virtual contrato contrato { get; set; } = null!;
 
     public virtual usuario usuario { get; set; } = null!;

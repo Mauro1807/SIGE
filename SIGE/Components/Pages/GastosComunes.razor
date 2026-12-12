@@ -1,0 +1,229 @@
+﻿@page "/gastoscomunes"
+
+@using SIGE.Services
+@inject GastosComunesApiService GastosService
+
+<PageTitle>Gastos comunes</PageTitle>
+
+<h3>Administración de gastos comunes</h3>
+
+<p>Gestión de configuraciones mensuales y obligaciones por unidad.</p>
+
+<div class="card p-3 mb-4">
+    <h5>Nueva configuración mensual</h5>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label>Período</label>
+            <input type="month" class="form-control" @bind="periodo" />
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <label>Monto mensual</label>
+            <input type="number" class="form-control"
+                   step="0.01" min="0"
+                   @bind="montoMensual" />
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <label>Fecha de vencimiento</label>
+            <input type="date" class="form-control"
+                   @bind="fechaVencimiento" />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label>Administrador responsable</label>
+
+        <select class="form-select" @bind="administradorId">
+            <option value="">Seleccione un administrador</option>
+
+            @foreach (var admin in administradores)
+            {
+                <option value="@admin.Id">
+                    @admin.Nombre @admin.Apellido (ID: @admin.Id)
+                </option>
+            }
+        </select>
+
+        @if (administradores.Count == 0)
+        {
+            <small class="text-danger">
+                No hay administradores activos disponibles.
+            </small>
+        }
+    </div>
+
+    <button class="btn btn-primary"
+            @onclick="CrearConfiguracion"
+            disabled="@cargando">
+        Registrar gastos comunes
+    </button>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(mensaje))
+{
+    <div class="alert alert-info">@mensaje</div>
+}
+
+<h5>Configuraciones registradas</h5>
+
+@if (configuraciones == null)
+{
+    <p>Cargando configuraciones...</p>
+}
+else if (configuraciones.Count == 0)
+{
+    <p>No hay configuraciones registradas.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Período</th>
+                <th>Monto</th>
+                <th>Vencimiento</th>
+                <th>Administrador</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in configuraciones)
+            {
+                <tr>
+                    <td>@item.periodo.ToString("MM/yyyy")</td>
+                    <td>@item.monto_mensual.ToString("N2")</td>
+                    <td>@item.fecha_vencimiento.ToString("dd/MM/yyyy")</td>
+                    <td>@item.administrador_id</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h5 class="mt-4">Obligaciones generadas por unidad</h5>
+
+@if (obligaciones == null)
+{
+    <p>Cargando obligaciones...</p>
+}
+else if (obligaciones.Count == 0)
+{
+    <p>No hay obligaciones registradas.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Unidad</th>
+                <th>Período</th>
+                <th>Monto</th>
+                <th>Vencimiento</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in obligaciones)
+            {
+                <tr>
+                    <td>@item.unidad_id</td>
+                    <td>@item.periodo.ToString("MM/yyyy")</td>
+                    <td>@item.monto.ToString("N2")</td>
+                    <td>@item.fecha_vencimiento.ToString("dd/MM/yyyy")</td>
+                    <td>@item.estado</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<ConfiguracionGastoDto>? configuraciones;
+    private List<ObligacionGastoDto>? obligaciones;
+
+    private List<AdministradorGastoDto> administradores = new();
+
+    private DateTime periodo = new DateTime(
+        DateTime.Today.Year,
+        DateTime.Today.Month,
+        1);
+
+    private decimal montoMensual;
+    private DateTime fechaVencimiento = DateTime.Today.AddDays(10);
+
+    private int? administradorId;
+
+    private bool cargando;
+    private string mensaje = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarDatos();
+    }
+
+    private async Task CargarDatos()
+    {
+        try
+        {
+            administradores =
+                await GastosService.ObtenerAdministradoresActivosAsync();
+
+            configuraciones =
+                await GastosService.ObtenerConfiguracionesAsync();
+
+            obligaciones =
+                await GastosService.ObtenerObligacionesAsync();
+        }
+        catch (Exception ex)
+        {
+            mensaje = "Error al cargar los datos: " + ex.Message;
+        }
+    }
+
+    private async Task CrearConfiguracion()
+    {
+        var fechaPeriodo = new DateTime(
+            periodo.Year,
+            periodo.Month,
+            1);
+
+        if (montoMensual <= 0)
+        {
+            mensaje = "El monto debe ser mayor a cero.";
+            return;
+        }
+
+        if (!administradorId.HasValue)
+        {
+            mensaje = "Debés seleccionar un administrador.";
+            return;
+        }
+
+        cargando = true;
+        mensaje = "";
+
+        try
+        {
+            await GastosService.CrearConfiguracionAsync(
+                new CrearConfiguracionGastoDto(
+                    fechaPeriodo,
+                    montoMensual,
+                    fechaVencimiento,
+                    administradorId.Value
+                ));
+
+            mensaje = "Configuración registrada correctamente.";
+
+            await CargarDatos();
+        }
+        catch (Exception ex)
+        {
+            mensaje = "No se pudo registrar: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}

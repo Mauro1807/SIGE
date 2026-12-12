@@ -1,0 +1,334 @@
+﻿@page "/proveedores"
+
+@using SIGE.Services
+@using SIGE.Models
+@inject ProveedoresApiService ProveedoresService
+
+<PageTitle>Proveedores</PageTitle>
+
+<h3>Administración de proveedores</h3>
+
+<p>Gestión de proveedores de servicios, mantenimiento y otros rubros.</p>
+
+<div class="card p-3 mb-4">
+    <h5>@(editando ? "Editar proveedor" : "Registrar nuevo proveedor")</h5>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label>Nombre *</label>
+            <input class="form-control" @bind="proveedorForm.nombre" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label>Rubro *</label>
+            <input class="form-control" @bind="proveedorForm.rubro" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label>Teléfono</label>
+            <input class="form-control" @bind="proveedorForm.telefono" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label>Email</label>
+            <input type="email" class="form-control"
+                   @bind="proveedorForm.email" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label>Dirección</label>
+            <input class="form-control" @bind="proveedorForm.direccion" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label>Observaciones</label>
+            <input class="form-control" @bind="proveedorForm.observaciones" />
+        </div>
+    </div>
+
+    <div>
+        <button class="btn btn-primary"
+                @onclick="GuardarProveedor"
+                disabled="@cargando">
+            @(editando ? "Guardar cambios" : "Registrar proveedor")
+        </button>
+
+        @if (editando)
+        {
+            <button class="btn btn-secondary ms-2"
+                    @onclick="CancelarEdicion"
+                    disabled="@cargando">
+                Cancelar
+            </button>
+        }
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(mensaje))
+{
+    <div class="alert @claseMensaje">@mensaje</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+
+    <h5 class="mb-0">Proveedores registrados</h5>
+
+    <div class="d-flex gap-2 flex-wrap">
+        <div style="min-width: 250px;">
+            <input class="form-control"
+                   placeholder="Buscar por nombre o rubro..."
+                   @bind="filtro"
+                   @bind:event="oninput" />
+        </div>
+
+        <div style="min-width: 190px;">
+            <select class="form-select" @bind="filtroEstado">
+                <option value="todos">Todos los proveedores</option>
+                <option value="activos">Solo activos</option>
+                <option value="inactivos">Solo inactivos</option>
+            </select>
+        </div>
+    </div>
+
+</div>
+
+@if (proveedores == null)
+{
+    <p>Cargando proveedores...</p>
+}
+else if (!ProveedoresFiltrados.Any())
+{
+    <p>No hay proveedores registrados.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Rubro</th>
+                <th>Teléfono</th>
+                <th>Email</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in ProveedoresFiltrados)
+            {
+                <tr>
+                    <td>@item.nombre</td>
+                    <td>@item.rubro</td>
+                    <td>@item.telefono</td>
+                    <td>@item.email</td>
+                    <td>
+                        @if (item.activo == true)
+                        {
+                            <span class="badge bg-success">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactivo</span>
+                        }
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-warning"
+                                @onclick="() => EditarProveedor(item)">
+                            Editar
+                        </button>
+
+                        @if (item.activo == true)
+                        {
+                            <button class="btn btn-sm btn-danger ms-1"
+                                    @onclick="() => CambiarEstado(item, false)"
+                                    disabled="@cargando">
+                                Desactivar
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-success ms-1"
+                                    @onclick="() => CambiarEstado(item, true)"
+                                    disabled="@cargando">
+                                Activar
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<proveedore>? proveedores;
+
+    private proveedore proveedorForm = NuevoProveedor();
+    private string filtroEstado = "todos";
+
+    private bool editando;
+    private bool cargando;
+
+    private string filtro = "";
+
+    private IEnumerable<proveedore> ProveedoresFiltrados =>
+    (proveedores ?? new List<proveedore>())
+        .Where(p =>
+            (p.nombre.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+             p.rubro.Contains(filtro, StringComparison.OrdinalIgnoreCase)) &&
+            (filtroEstado == "todos" ||
+             (filtroEstado == "activos" && p.activo == true) ||
+             (filtroEstado == "inactivos" && p.activo != true)));
+
+    private string mensaje = "";
+    private string claseMensaje = "alert-info";
+
+    private static proveedore NuevoProveedor()
+    {
+        return new proveedore
+        {
+            nombre = "",
+            rubro = "",
+            activo = true
+        };
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProveedores();
+    }
+
+    private async Task CargarProveedores()
+    {
+        try
+        {
+            proveedores = await ProveedoresService.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            MostrarMensaje("Error al cargar proveedores: " + ex.Message, false);
+        }
+    }
+
+    private async Task GuardarProveedor()
+    {
+        if (string.IsNullOrWhiteSpace(proveedorForm.nombre) ||
+            string.IsNullOrWhiteSpace(proveedorForm.rubro))
+        {
+            MostrarMensaje("El nombre y el rubro son obligatorios.", false);
+            return;
+        }
+
+        cargando = true;
+        mensaje = "";
+
+        try
+        {
+            bool resultado;
+
+            if (editando)
+            {
+                resultado = await ProveedoresService.ActualizarAsync(
+                    proveedorForm.id,
+                    proveedorForm);
+            }
+            else
+            {
+                resultado = await ProveedoresService.CrearAsync(
+                    proveedorForm);
+            }
+
+            if (!resultado)
+            {
+                MostrarMensaje("No se pudo guardar el proveedor.", false);
+                return;
+            }
+
+            MostrarMensaje(
+                editando
+                    ? "Proveedor actualizado correctamente."
+                    : "Proveedor registrado correctamente.",
+                true);
+
+            proveedorForm = NuevoProveedor();
+            editando = false;
+
+            await CargarProveedores();
+        }
+        catch (Exception ex)
+        {
+            MostrarMensaje("Error al guardar: " + ex.Message, false);
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void EditarProveedor(proveedore proveedor)
+    {
+        proveedorForm = new proveedore
+        {
+            id = proveedor.id,
+            nombre = proveedor.nombre,
+            rubro = proveedor.rubro,
+            telefono = proveedor.telefono,
+            email = proveedor.email,
+            direccion = proveedor.direccion,
+            observaciones = proveedor.observaciones,
+            activo = proveedor.activo
+        };
+
+        editando = true;
+        mensaje = "";
+    }
+
+    private void CancelarEdicion()
+    {
+        proveedorForm = NuevoProveedor();
+        editando = false;
+        mensaje = "";
+    }
+
+    private async Task CambiarEstado(proveedore proveedor, bool activo)
+    {
+        cargando = true;
+        mensaje = "";
+
+        try
+        {
+            bool resultado = await ProveedoresService.CambiarEstadoAsync(
+                proveedor.id,
+                activo);
+
+            if (!resultado)
+            {
+                MostrarMensaje("No se pudo cambiar el estado del proveedor.", false);
+                return;
+            }
+
+            MostrarMensaje(
+                activo
+                    ? "Proveedor activado correctamente."
+                    : "Proveedor desactivado correctamente.",
+                true);
+
+            await CargarProveedores();
+        }
+        catch (Exception ex)
+        {
+            MostrarMensaje("Error al cambiar el estado: " + ex.Message, false);
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void MostrarMensaje(string texto, bool correcto)
+    {
+        mensaje = texto;
+        claseMensaje = correcto ? "alert-success" : "alert-danger";
+    }
+}
+

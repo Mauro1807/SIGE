@@ -142,6 +142,11 @@ public partial class SigeDbContext : DbContext
         modelBuilder.Entity<contrato_usuario>(entity =>
         {
             entity.HasKey(e => e.id).HasName("PRIMARY");
+            entity.Property(e => e.activo)
+    .HasDefaultValue(true);
+
+            entity.Property(e => e.fecha_baja)
+                .HasColumnType("datetime");
 
             entity.HasIndex(e => e.usuario_id, "fk_cu_usuario");
 

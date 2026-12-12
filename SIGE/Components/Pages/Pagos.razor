@@ -1,0 +1,204 @@
+﻿
+@page "/pagos"
+@using SIGE.Services
+@inject PagosApiService PagosService
+
+<PageTitle>Pagos</PageTitle>
+
+<h3>Administración de pagos</h3>
+
+<p>Consulta, aprobación y rechazo de pagos informados por los inquilinos.</p>
+
+@if (cargando)
+{
+    <p>Cargando pagos...</p>
+}
+else if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger">@error</div>
+}
+else if (pagos.Count == 0)
+{
+    <div class="alert alert-info">No hay pagos registrados.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Inquilino</th>
+                <th>Concepto</th>
+                <th>Importe</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th>Comprobante</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var pago in pagos)
+            {
+                <tr>
+                    <td>@pago.nombre_inquilino @pago.apellido_inquilino</td>
+                    <td>
+                        @(pago.cuota_alquiler_id.HasValue
+                            ? $"Alquiler #{pago.cuota_alquiler_id}"
+                            : $"Gasto común #{pago.gasto_comun_id}")
+                    </td>
+                    <td>$ @pago.monto.ToString("N2")</td>
+                    <td>@pago.fecha_pago.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @if (pago.estado == "APROBADO")
+                        {
+                            <span class="badge bg-success">APROBADO</span>
+                        }
+                        else if (pago.estado == "RECHAZADO")
+                        {
+                            <span class="badge bg-danger">RECHAZADO</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">@pago.estado</span>
+                        }
+                    </td>
+                    <td>@pago.comprobante_archivo</td>
+                    <td>
+                        @if (pago.estado == "REPORTADO")
+                        {
+                            <button class="btn btn-success btn-sm"
+                                    @onclick="() => Aprobar(pago.id)">
+                                Aprobar
+                            </button>
+
+                            <button class="btn btn-danger btn-sm ms-1"
+                                    @onclick="() => SeleccionarRechazo(pago.id)">
+                                Rechazar
+                            </button>
+                        }
+                    </td>
+                </tr>
+
+                @if (pago.estado == "RECHAZADO" &&
+                     !string.IsNullOrWhiteSpace(pago.motivo_rechazo))
+                {
+                    <tr>
+                        <td colspan="7">
+                            <strong>Motivo del rechazo:</strong>
+                            @pago.motivo_rechazo
+                        </td>
+                    </tr>
+                }
+
+                @if (pagoSeleccionado == pago.id)
+                {
+                    <tr>
+                        <td colspan="7">
+                            <input class="form-control mb-2"
+                                   placeholder="Motivo del rechazo"
+                                   maxlength="500"
+                                   @bind="motivoRechazo" />
+
+                            <button class="btn btn-danger btn-sm"
+                                    @onclick="ConfirmarRechazo">
+                                Confirmar rechazo
+                            </button>
+
+                            <button class="btn btn-secondary btn-sm ms-2"
+                                    @onclick="CancelarRechazo">
+                                Cancelar
+                            </button>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<PagoDto> pagos = new();
+    private bool cargando = true;
+    private string error = "";
+    private int? pagoSeleccionado;
+    private string motivoRechazo = "";
+
+    // Administrador de prueba utilizado en la API.
+    private const int AdministradorId = 3;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarPagos();
+    }
+
+    private async Task CargarPagos()
+    {
+        try
+        {
+            cargando = true;
+            error = "";
+            pagos = await PagosService.ObtenerPagosAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Aprobar(int id)
+    {
+        try
+        {
+            error = "";
+            await PagosService.AprobarPagoAsync(id, AdministradorId);
+            await CargarPagos();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private void SeleccionarRechazo(int id)
+    {
+        error = "";
+        pagoSeleccionado = id;
+        motivoRechazo = "";
+    }
+
+    private void CancelarRechazo()
+    {
+        pagoSeleccionado = null;
+        motivoRechazo = "";
+    }
+
+    private async Task ConfirmarRechazo()
+    {
+        if (pagoSeleccionado == null ||
+            string.IsNullOrWhiteSpace(motivoRechazo))
+        {
+            error = "Ingresá el motivo del rechazo.";
+            return;
+        }
+
+        try
+        {
+            error = "";
+
+            await PagosService.RechazarPagoAsync(
+                pagoSeleccionado.Value,
+                AdministradorId,
+                motivoRechazo);
+
+            CancelarRechazo();
+            await CargarPagos();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+}

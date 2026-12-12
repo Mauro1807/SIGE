@@ -4,3 +4,50 @@ GET {{Sige.Api_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+### Registrar pago de prueba
+POST https://localhost:7057/api/Pago
+Content-Type: application/json
+
+{
+  "cuota_alquiler_id": null,
+  "gasto_comun_id": 1,
+  "usuario_id": 1,
+  "monto": 2200.00,
+  "fecha_pago": "2026-12-10",
+  "comprobante_archivo": "comprobante-prueba.jpg"
+}
+
+### Aprobar pago de prueba
+PUT https://localhost:7057/api/Pago/1/aprobar?administradorId=3
+
+### Registrar pago para probar rechazo
+POST https://localhost:7057/api/Pago
+Content-Type: application/json
+
+{
+  "cuota_alquiler_id": null,
+  "gasto_comun_id": 2,
+  "usuario_id": 1,
+  "monto": 2200.00,
+  "fecha_pago": "2026-12-10",
+  "comprobante_archivo": "comprobante-prueba-rechazo.jpg"
+}
+
+### Registrar pago para probar rechazo
+POST https://localhost:7057/api/Pago
+Content-Type: application/json
+
+{
+    "cuota_alquiler_id": null,
+    "gasto_comun_id": 5,
+    "usuario_id": 1,
+    "monto": 2200.00,
+    "fecha_pago": "2026-12-10",
+    "comprobante_archivo": "comprobante-rechazo.jpg"
+}
+
+### Rechazar pago de prueba
+PUT https://localhost:7057/api/Pago/2/rechazar?administradorId=3
+Content-Type: application/json
+
+"Comprobante ilegible. Se solicita enviar uno nuevo."

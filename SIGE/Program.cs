@@ -27,6 +27,21 @@ builder.Services.AddHttpClient<UnidadesApiService>(client =>
     client.BaseAddress = new Uri("https://localhost:7057/");
 });
 
+builder.Services.AddHttpClient<GastosComunesApiService>(client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7057/");
+});
+
+builder.Services.AddHttpClient<PagosApiService>(client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7057/");
+});
+
+builder.Services.AddHttpClient<ProveedoresApiService>(client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7057/");
+});
+
 // Componentes Blazor
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
