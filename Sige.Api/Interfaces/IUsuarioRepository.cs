@@ -8,6 +8,9 @@ public interface IUsuarioRepository
 
     Task<usuario?> GetByIdAsync(int id);
 
+
+    Task<usuario?> GetByEmailAsync(string email);
+
     Task<bool> EmailExistsAsync(string email, int? excludeId = null);
 
     Task AddAsync(usuario usuario);

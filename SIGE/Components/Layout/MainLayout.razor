@@ -1,13 +1,19 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="page">
+<div class="page sige-page">
     <div class="sidebar">
         <NavMenu />
     </div>
 
-    <main>
+    <main class="sige-main">
         <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+            <div class="top-row-title">
+                Sistema de Gestión de Edificio
+            </div>
+
+            <div class="top-row-right">
+                <span class="sige-version">SIGE</span>
+            </div>
         </div>
 
         <article class="content px-4">
@@ -15,6 +21,8 @@
         </article>
     </main>
 </div>
+
+<ChatBox />
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.

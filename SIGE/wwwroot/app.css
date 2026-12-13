@@ -1,28 +1,174 @@
+
+/* ===== IDENTIDAD VISUAL SIGE ===== */
+
+:root {
+    --sige-primary: #172B4D;
+    --sige-primary-light: #24446F;
+    --sige-accent: #2878B5;
+    --sige-background: #F4F6FA;
+    --sige-surface: #FFFFFF;
+    --sige-text: #263449;
+    --sige-muted: #718096;
+    --sige-border: #E2E8F0;
+    --sige-success: #16A085;
+}
+
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--sige-background);
+    color: var(--sige-text);
+}
+
+body {
+    margin: 0;
 }
 
 a, .btn-link {
-    color: #006bb7;
+    color: var(--sige-accent);
 }
 
 .btn-primary {
     color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+    background-color: var(--sige-primary);
+    border-color: var(--sige-primary);
+    border-radius: 8px;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    .btn-primary:hover {
+        background-color: var(--sige-primary-light);
+        border-color: var(--sige-primary-light);
+    }
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus,
+.form-select:focus {
+    box-shadow: 0 0 0 0.15rem rgba(40, 120, 181, 0.18), 0 0 0 0.25rem rgba(40, 120, 181, 0.35);
 }
 
 .content {
-    padding-top: 1.1rem;
+    padding-top: 1.5rem;
 }
 
-h1:focus {
-    outline: none;
+h1, h2, h3, h4, h5 {
+    color: var(--sige-primary);
+    font-weight: 650;
 }
+
+    h1:focus {
+        outline: none;
+    }
+
+/* ===== ESTRUCTURA GENERAL ===== */
+
+.page {
+    min-height: 100vh;
+}
+
+    .page main {
+        min-width: 0;
+        background-color: var(--sige-background);
+        color: var(--sige-text);
+    }
+
+/* ===== BARRA SUPERIOR ===== */
+
+.sige-main .top-row {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--sige-surface);
+    border-bottom: 1px solid var(--sige-border);
+    box-shadow: 0 2px 8px rgba(23, 43, 77, 0.03);
+}
+
+.top-row-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--sige-primary);
+}
+
+.sige-version {
+    background: #EAF2F9;
+    color: var(--sige-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+}
+
+/* ===== CONTENIDO ===== */
+
+.page main .content {
+    padding: 28px 32px;
+}
+
+/* ===== TARJETAS ===== */
+
+.page main .card {
+    --bs-card-border-color: var(--sige-border);
+    --bs-card-border-radius: 12px;
+    --bs-card-bg: var(--sige-surface);
+    border: 1px solid var(--sige-border);
+    box-shadow: 0 3px 12px rgba(23, 43, 77, 0.045);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+    .page main .card:hover {
+        box-shadow: 0 6px 18px rgba(23, 43, 77, 0.08);
+    }
+
+/* ===== TABLAS ===== */
+
+.page main .table {
+    --bs-table-color: var(--sige-text);
+    --bs-table-border-color: var(--sige-border);
+    --bs-table-striped-bg: #F8FAFD;
+    --bs-table-hover-bg: #EDF3FA;
+    background: white;
+}
+
+    .page main .table thead th {
+        --bs-table-bg: #EDF2F8;
+        color: var(--sige-primary);
+        font-size: 0.85rem;
+        font-weight: 650;
+        padding: 13px 12px;
+        border-bottom: 1px solid var(--sige-border);
+    }
+
+    .page main .table tbody td {
+        padding: 12px;
+        vertical-align: middle;
+    }
+
+/* ===== FORMULARIOS ===== */
+
+.page main .form-control,
+.page main .form-select {
+    border: 1px solid #CDD8E8;
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: var(--sige-text);
+}
+
+    .page main .form-control:focus,
+    .page main .form-select:focus {
+        border-color: var(--sige-accent);
+    }
+
+.page main label,
+.page main .form-label {
+    color: var(--sige-primary);
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+/* ===== ESTADOS ===== */
 
 .valid.modified:not([type=checkbox]) {
     outline: 1px solid #26b050;
@@ -37,62 +183,303 @@ h1:focus {
 }
 
 .blazor-error-boundary {
-    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4MzcgMjYxLjA0OSA5My41Mjk1IDI2My41NzYgOTMuNTI5NSAyNjYuMTE2IDkzLjUyOTUgMjY3LjM4NyA5Mi4yODM3IDI2Ny4zODcgODkuNzkyMSAyNjcuMzg3IDg3LjMwMDUgMjY2LjExNiA4Ni4wNTQ3IDI2My41NzYgODYuMDU0N1oiIGZpbGw9IiNGRkU1MDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=) no-repeat 1rem/1.8rem, #b32121;
+    background: #b32121;
     padding: 1rem 1rem 1rem 3.7rem;
     color: white;
 }
 
     .blazor-error-boundary::after {
-        content: "An error has occurred."
+        content: "An error has occurred.";
     }
 
 .darker-border-checkbox.form-check-input {
     border-color: #929292;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-    color: var(--bs-secondary-color);
-    text-align: end;
+/* ===== CHATBOX SIGE ===== */
+
+.chat-widget {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    z-index: 1000;
+    font-family: inherit;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-    text-align: start;
+.chat-float-button {
+    width: 60px;
+    height: 60px;
+    border: none;
+    border-radius: 50%;
+    background: var(--sige-primary);
+    color: white;
+    font-size: 25px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
 }
 
-.page main {
-    min-width: 0;
-    background-color: #f6f8fc;
-    color: #18243b;
+    .chat-float-button:hover {
+        background: var(--sige-primary-light);
+    }
+
+.chat-window {
+    width: 350px;
+    height: 450px;
+    margin-bottom: 15px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.20);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
-    .page main .card {
-        --bs-card-border-color: #dde5f0;
-        --bs-card-border-radius: .85rem;
-        --bs-card-bg: #fff;
+.chat-header {
+    background: var(--sige-primary);
+    color: white;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-status {
+    font-size: 12px;
+    opacity: 0.8;
+    margin-top: 3px;
+}
+
+.chat-close {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mensaje-bot,
+.mensaje-usuario {
+    padding: 10px 13px;
+    border-radius: 12px;
+    max-width: 85%;
+    font-size: 14px;
+}
+
+.mensaje-bot {
+    background: #EEF2F7;
+    color: #263445;
+    align-self: flex-start;
+}
+
+.mensaje-usuario {
+    background: var(--sige-primary);
+    color: white;
+    align-self: flex-end;
+}
+
+.chat-input {
+    padding: 12px;
+    border-top: 1px solid #E5E5E5;
+    display: flex;
+    gap: 8px;
+}
+
+    .chat-input input {
+        flex: 1;
+        min-width: 0;
     }
 
-    .page main .table {
-        --bs-table-color: #223149;
-        --bs-table-border-color: #e0e7f0;
-        --bs-table-striped-bg: #f7f9fc;
-        --bs-table-hover-bg: #edf2ff;
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 768px) {
+    .page main .content {
+        padding: 18px 14px;
     }
 
-        .page main .table thead th {
-            --bs-table-bg: #eaf0fa;
-            color: #283a58;
-            font-size: .875rem;
-        }
+    .sige-main .top-row {
+        height: 56px;
+    }
+}
 
-    .page main .form-control,
-    .page main .form-select {
-        border-color: #cdd8e8;
-        border-radius: .5rem;
+@media (max-width: 480px) {
+    .chat-widget {
+        right: 15px;
+        bottom: 15px;
     }
 
-    .page main .btn-primary {
-        --bs-btn-bg: #2449b3;
-        --bs-btn-border-color: #2449b3;
-        --bs-btn-hover-bg: #1c3a92;
-        --bs-btn-hover-border-color: #1c3a92;
+    .chat-window {
+        width: calc(100vw - 30px);
+        height: 430px;
     }
+}
+
+
+/* ===== MENU LATERAL SIGE ===== */
+
+.sidebar {
+    background: #172B4D;
+    color: #FFFFFF;
+}
+
+.sige-sidebar-header {
+    height: 120px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-bottom: 1px solid rgba(255,255,255,0.10);
+}
+
+    .sige-sidebar-header .navbar-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #FFFFFF;
+        text-decoration: none;
+        font-size: 1.4rem;
+        font-weight: 700;
+    }
+
+.sige-logo {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #2878B5;
+    border-radius: 10px;
+    color: white;
+    font-size: 1.25rem;
+}
+
+.sige-brand-subtitle {
+    color: #AAB9CE;
+    font-size: 0.65rem;
+    letter-spacing: 1.4px;
+    margin: 7px 0 0 50px;
+}
+
+.sige-menu {
+    padding: 15px 12px 25px;
+}
+
+.sige-menu-titulo {
+    color: #91A6C2;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin: 27px 10px 10px;
+}
+
+.sige-menu-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 44px;
+    padding: 10px 13px;
+    margin: 3px 0;
+    border-radius: 8px;
+    color: #D7E1EF;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+    .sige-menu-link .bi {
+        width: 20px;
+        font-size: 1.05rem;
+        text-align: center;
+    }
+
+    .sige-menu-link:hover {
+        background: rgba(255,255,255,0.09);
+        color: #FFFFFF;
+    }
+
+    .sige-menu-link.active {
+        background: #2878B5;
+        color: #FFFFFF;
+        font-weight: 600;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+    }
+
+.sige-menu-disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+    .sige-menu-disabled:hover {
+        background: transparent;
+        color: #D7E1EF;
+    }
+
+/* ===== TARJETAS KPI DEL PANEL PRINCIPAL ===== */
+
+.sige-kpi-card {
+    background: #FFFFFF;
+    border: 1px solid #E5EAF1 !important;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(23, 43, 77, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+    position: relative;
+}
+
+    .sige-kpi-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: #2878B5;
+    }
+
+    .sige-kpi-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(23, 43, 77, 0.10);
+    }
+
+    .sige-kpi-card .card-body {
+        padding: 22px;
+    }
+
+.sige-kpi-label {
+    color: #64748B;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.sige-kpi-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #EAF3FA;
+    color: #2878B5;
+    font-size: 1.25rem;
+}
+
+.sige-kpi-number {
+    color: #172B4D;
+    font-size: 2rem;
+    font-weight: 750;
+    margin: 0 0 7px;
+}
+
+.sige-kpi-description {
+    color: #94A3B8;
+    font-size: 0.78rem;
+}

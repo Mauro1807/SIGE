@@ -28,59 +28,71 @@
     }
     else
     {
+
         <div class="row g-3">
 
             <div class="col-12 col-md-6 col-xl-3">
-                <div class="card shadow-sm border-0 h-100">
+                <div class="card sige-kpi-card h-100">
                     <div class="card-body">
-                        <div class="text-muted mb-2">Unidades</div>
-                        <h3 class="fw-bold">@totalUnidades</h3>
-                        <span class="text-muted small">
-                            Registros en la base de datos
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-xl-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body">
-                        <div class="text-muted mb-2">Usuarios</div>
-                        <h3 class="fw-bold">@totalUsuarios</h3>
-                        <span class="text-muted small">
-                            Registros en la base de datos
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-xl-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body">
-                        <div class="text-muted mb-2">Contratos</div>
-                        <h3 class="fw-bold">@totalContratos</h3>
-                        <span class="text-muted small">
-                            Registros en la base de datos
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-xl-3">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-body">
-                        <div class="text-muted mb-2">
-                            Solicitudes de mantenimiento
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="sige-kpi-label">Unidades</span>
+                            <span class="sige-kpi-icon">
+                                <i class="bi bi-building"></i>
+                            </span>
                         </div>
-                        <h3 class="fw-bold">@totalSolicitudes</h3>
-                        <span class="text-muted small">
-                            Registros en la base de datos
-                        </span>
+                        <h2 class="sige-kpi-number">@totalUnidades</h2>
+                        <span class="sige-kpi-description">Registros en la base de datos</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="card sige-kpi-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="sige-kpi-label">Usuarios</span>
+                            <span class="sige-kpi-icon">
+                                <i class="bi bi-people"></i>
+                            </span>
+                        </div>
+                        <h2 class="sige-kpi-number">@totalUsuarios</h2>
+                        <span class="sige-kpi-description">Registros en la base de datos</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="card sige-kpi-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="sige-kpi-label">Contratos</span>
+                            <span class="sige-kpi-icon">
+                                <i class="bi bi-file-earmark-text"></i>
+                            </span>
+                        </div>
+                        <h2 class="sige-kpi-number">@totalContratos</h2>
+                        <span class="sige-kpi-description">Registros en la base de datos</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="card sige-kpi-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="sige-kpi-label">Solicitudes de mantenimiento</span>
+                            <span class="sige-kpi-icon">
+                                <i class="bi bi-tools"></i>
+                            </span>
+                        </div>
+                        <h2 class="sige-kpi-number">@totalSolicitudes</h2>
+                        <span class="sige-kpi-description">Registros en la base de datos</span>
                     </div>
                 </div>
             </div>
 
         </div>
+
     }
 
     <div class="row g-3 mt-3">

@@ -24,6 +24,12 @@ public class UsuarioRepository : IUsuarioRepository
         return await _context.usuarios.FindAsync(id);
     }
 
+    public async Task<usuario?> GetByEmailAsync(string email)
+    {
+        return await _context.usuarios
+            .FirstOrDefaultAsync(u => u.email == email);
+    }
+
     public async Task<bool> EmailExistsAsync(
         string email, int? excludeId = null)
     {

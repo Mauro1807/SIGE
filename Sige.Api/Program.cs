@@ -5,6 +5,9 @@ using SIGE.Api.Repository;
 using SIGE.Api.Services;
 using SIGE.Data;
 using SIGE.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +22,36 @@ builder.Services.AddControllers()
 
 // Documentación OpenAPI
 builder.Services.AddOpenApi();
+// Autenticación JWT
+var jwtKey = builder.Configuration["Jwt:Key"]!;
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme =
+        JwtBearerDefaults.AuthenticationScheme;
+
+    options.DefaultChallengeScheme =
+        JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidAudience = builder.Configuration["Jwt:Audience"],
+
+        IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(jwtKey)
+        ),
+
+        ClockSkew = TimeSpan.Zero
+    };
+});
 
 // Conexión a MySQL
 builder.Services.AddDbContext<SigeDbContext>(options =>
@@ -44,6 +77,10 @@ builder.Services.AddScoped<IPagoRepository, PagoRepository>();
 
 // Servicios
 builder.Services.AddScoped<UsuariosService>();
+
+builder.Services.AddScoped<AuthService>();
+
+builder.Services.AddScoped<UnidadesService>();
 
 builder.Services.AddScoped<
     IContratoService, ContratoService>();
@@ -73,6 +110,8 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 

@@ -1,7 +1,10 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">SIGE</a>
-    </div>
+﻿
+<div class="sige-sidebar-header">
+    <a class="navbar-brand" href="">
+        <span class="sige-logo">S</span>
+        <span class="sige-brand-name">SIGE</span>
+    </a>
+    <span class="sige-brand-subtitle">GESTIÓN DE EDIFICIO</span>
 </div>
 
 <input type="checkbox"
@@ -10,34 +13,73 @@
 
 <div class="nav-scrollable"
      onclick="document.querySelector('.navbar-toggler').click()">
+
     <nav class="sige-menu" aria-label="Menú principal">
-        <NavLink class="sige-menu-link sige-menu-inicio"
-                 href=""
-                 Match="NavLinkMatch.All">
-            <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span>
-            Inicio
+
+        <div class="sige-menu-section">
+            <NavLink class="sige-menu-link"
+                     href=""
+                     Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill" aria-hidden="true"></span>
+                <span>Inicio</span>
+            </NavLink>
+        </div>
+
+        <h2 class="sige-menu-titulo">GESTIÓN DEL EDIFICIO</h2>
+
+        <NavLink class="sige-menu-link" href="unidades">
+            <span class="bi bi-building" aria-hidden="true"></span>
+            <span>Unidades</span>
         </NavLink>
 
-        <h2 class="sige-menu-titulo">Gestión del edificio</h2>
-        <NavLink class="sige-menu-link" href="unidades">Unidades</NavLink>
-        <NavLink class="sige-menu-link" href="usuarios">Usuarios</NavLink>
-        <NavLink class="sige-menu-link" href="contratos">Contratos</NavLink>
+        <NavLink class="sige-menu-link" href="usuarios">
+            <span class="bi bi-people" aria-hidden="true"></span>
+            <span>Usuarios</span>
+        </NavLink>
 
-        <h2 class="sige-menu-titulo">Administración</h2>
+        <NavLink class="sige-menu-link" href="contratos">
+            <span class="bi bi-file-earmark-text" aria-hidden="true"></span>
+            <span>Contratos</span>
+        </NavLink>
+
+        <h2 class="sige-menu-titulo">ADMINISTRACIÓN</h2>
+
         <NavLink class="sige-menu-link" href="gastoscomunes">
-            Gastos comunes
-        </NavLink>
-        <NavLink class="sige-menu-link" href="pagos">
-            Pagos
-        </NavLink>
-        <NavLink class="sige-menu-link" href="proveedores">
-            Proveedores
+            <span class="bi bi-cash-stack" aria-hidden="true"></span>
+            <span>Gastos comunes</span>
         </NavLink>
 
-        <h2 class="sige-menu-titulo">Mantenimiento</h2>
-        <NavLink class="sige-menu-link" href="solicitudes">Solicitudes</NavLink>
-        <span class="sige-menu-link" aria-disabled="true">Asignaciones</span>
-        <span class="sige-menu-link" aria-disabled="true">Documentación</span>
-        <span class="sige-menu-link" aria-disabled="true">Notificaciones</span>
+        <NavLink class="sige-menu-link" href="pagos">
+            <span class="bi bi-credit-card" aria-hidden="true"></span>
+            <span>Pagos</span>
+        </NavLink>
+
+        <NavLink class="sige-menu-link" href="proveedores">
+            <span class="bi bi-truck" aria-hidden="true"></span>
+            <span>Proveedores</span>
+        </NavLink>
+
+        <h2 class="sige-menu-titulo">MANTENIMIENTO</h2>
+
+        <NavLink class="sige-menu-link" href="solicitudes">
+            <span class="bi bi-tools" aria-hidden="true"></span>
+            <span>Solicitudes</span>
+        </NavLink>
+
+        <span class="sige-menu-link sige-menu-disabled">
+            <span class="bi bi-clipboard-check" aria-hidden="true"></span>
+            <span>Asignaciones</span>
+        </span>
+
+        <span class="sige-menu-link sige-menu-disabled">
+            <span class="bi bi-folder2" aria-hidden="true"></span>
+            <span>Documentación</span>
+        </span>
+
+        <span class="sige-menu-link sige-menu-disabled">
+            <span class="bi bi-bell" aria-hidden="true"></span>
+            <span>Notificaciones</span>
+        </span>
+
     </nav>
 </div>

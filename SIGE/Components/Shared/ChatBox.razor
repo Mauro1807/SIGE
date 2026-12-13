@@ -1,0 +1,219 @@
+﻿@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+
+<div class="chat-widget">
+    @if (abierto)
+    {
+        <div class="chat-window">
+            <div class="chat-header">
+                <div>
+                    <strong>Asistente SIGE</strong>
+                    <div class="chat-status">En línea</div>
+                </div>
+                <button class="chat-close" @onclick="Cerrar">×</button>
+            </div>
+
+         
+            <div class="chat-messages">
+                @foreach (var mensaje in mensajes)
+                {
+                    <div class="@(mensaje.EsUsuario ? "mensaje-usuario" : "mensaje-bot")">
+                        @mensaje.Texto
+                    </div>
+                }
+
+               
+            </div>
+
+
+            <div class="chat-input">
+                <input class="form-control"
+                       placeholder="Escribí tu consulta..."
+                       @bind="consulta"
+                       @bind:event="oninput"
+                       @onkeydown="ManejarTecla" />
+
+                <button class="btn btn-primary" @onclick="Enviar">
+                    ➤
+                </button>
+            </div>
+        </div>
+    }
+
+    <button class="chat-float-button"
+            @onclick="AlternarChat"
+            title="Abrir asistente SIGE">
+        💬
+    </button>
+</div>
+
+@code {
+    private bool abierto;
+    private string consulta = "";
+
+    private List<MensajeChat> mensajes = new()
+    {
+        new MensajeChat
+        {
+            Texto = "¡Hola! Soy el asistente virtual de SIGE. ¿En qué puedo ayudarte?",
+            EsUsuario = false
+        }
+    };
+
+    private void AlternarChat() => abierto = !abierto;
+
+    private void Cerrar() => abierto = false;
+
+    private void ManejarTecla(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            Enviar();
+    }
+
+    private void EnviarConsulta(string pregunta)
+    {
+        consulta = pregunta;
+        Enviar();
+    }
+
+    private void Enviar()
+    {
+        if (string.IsNullOrWhiteSpace(consulta))
+            return;
+
+        string pregunta = consulta.Trim();
+
+        mensajes.Add(new MensajeChat
+        {
+            Texto = pregunta,
+            EsUsuario = true
+        });
+
+        consulta = "";
+
+        mensajes.Add(new MensajeChat
+        {
+            Texto = ObtenerRespuesta(pregunta),
+            EsUsuario = false
+        });
+    }
+
+    
+    private string ObtenerRespuesta(string pregunta)
+    {
+        string texto = pregunta.ToLowerInvariant().Trim();
+
+        // Saludos
+        if (texto.Contains("hola") ||
+            texto.Contains("buenas") ||
+            texto.Contains("buen día") ||
+            texto.Contains("buenos días"))
+        {
+            return "¡Hola! Soy el asistente virtual de SIGE. Puedo ayudarte con unidades, usuarios, contratos, gastos comunes, pagos y proveedores. ¿Qué necesitás consultar?";
+        }
+
+        // Ayuda general
+        if (texto.Contains("ayuda") ||
+            texto.Contains("qué podés hacer") ||
+            texto.Contains("que podes hacer") ||
+            texto.Contains("funciones"))
+        {
+            return "Puedo orientarte sobre las principales funciones de SIGE:\n\n" +
+                   "• Unidades: consulta de unidades del edificio.\n" +
+                   "• Usuarios: gestión de usuarios.\n" +
+                   "• Contratos: consulta de contratos.\n" +
+                   "• Gastos comunes: obligaciones y vencimientos.\n" +
+                   "• Pagos: consulta y revisión de pagos.\n" +
+                   "• Proveedores: registro y administración de proveedores.\n\n" +
+                   "Escribí el tema que querés consultar.";
+        }
+
+        // Gastos comunes
+        if (texto.Contains("gasto") ||
+            texto.Contains("expensa") ||
+            texto.Contains("vencimiento") ||
+            texto.Contains("obligación") ||
+            texto.Contains("obligacion"))
+        {
+            return "En Administración → Gastos comunes podés consultar la información de los gastos comunes y las obligaciones generadas para las unidades. También podés revisar sus importes y vencimientos.";
+        }
+
+        // Pagos
+        if (texto.Contains("pago") ||
+            texto.Contains("comprobante") ||
+            texto.Contains("transferencia") ||
+            texto.Contains("aprob") ||
+            texto.Contains("rechaz") ||
+            texto.Contains("pendiente"))
+        {
+            return "En Administración → Pagos podés consultar los pagos reportados por los usuarios, revisar sus comprobantes y aprobar o rechazar los pagos. También podés consultar el estado de cada operación.";
+        }
+
+        // Proveedores
+        if (texto.Contains("proveedor") ||
+            texto.Contains("electricista") ||
+            texto.Contains("plomero") ||
+            texto.Contains("contacto"))
+        {
+            return "En Administración → Proveedores podés registrar nuevos proveedores, consultar sus datos, editar su información y activar o desactivar registros.";
+        }
+
+        // Unidades
+        if (texto.Contains("unidad") ||
+            texto.Contains("apartamento") ||
+            texto.Contains("apartamento") ||
+            texto.Contains("local"))
+        {
+            return "En Gestión del edificio → Unidades podés consultar las unidades registradas en el edificio.";
+        }
+
+        // Usuarios
+        if (texto.Contains("usuario") ||
+            texto.Contains("propietario") ||
+            texto.Contains("inquilino") ||
+            texto.Contains("administrador"))
+        {
+            return "En Gestión del edificio → Usuarios podés acceder a la gestión de los usuarios registrados en SIGE.";
+        }
+
+        // Contratos
+        if (texto.Contains("contrato") ||
+            texto.Contains("alquiler") ||
+            texto.Contains("arrendamiento"))
+        {
+            return "En Gestión del edificio → Contratos podés consultar la información de los contratos registrados.";
+        }
+
+        // Mantenimiento: todavía no implementado
+        if (texto.Contains("mantenimiento") ||
+            texto.Contains("reparación") ||
+            texto.Contains("reparacion") ||
+            texto.Contains("solicitud"))
+        {
+            return "El módulo de mantenimiento se encuentra en desarrollo. Próximamente podrás consultar las solicitudes y su seguimiento desde SIGE.";
+        }
+
+        // Despedidas
+        if (texto.Contains("gracias") ||
+            texto.Contains("muchas gracias"))
+        {
+            return "¡De nada! Estoy acá para ayudarte con SIGE. ¡Que tengas un buen día!";
+        }
+
+        if (texto.Contains("chau") ||
+            texto.Contains("adiós") ||
+            texto.Contains("adios"))
+        {
+            return "¡Hasta luego! Gracias por utilizar SIGE.";
+        }
+
+        return "No estoy seguro de haber entendido tu consulta. Puedo ayudarte con unidades, usuarios, contratos, gastos comunes, pagos y proveedores. Probá formular la pregunta de otra manera.";
+    }
+
+
+    private class MensajeChat
+    {
+        public string Texto { get; set; } = "";
+        public bool EsUsuario { get; set; }
+    }
+}
